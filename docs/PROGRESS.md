@@ -2,14 +2,13 @@
 
 **Status:** the public repo has its docs, the licence and a first README. No code is built yet.
 
-**Next:** step 1's quiz, then its pull request's merge when the user asks. After that, milestone 1, step 2: Opus reads `docs/decisions/01-project-setup-and-ci.md` and plans the step's rounds with the user.
+**Next:** milestone 1, step 2. Step 1's quiz is done, and its pull request, #1, is merged when the user asks. Then Opus reads `docs/decisions/01-project-setup-and-ci.md` and plans the step's rounds with the user.
 
 **Open:**
 
 - The computer has Node 22 and the plan needs Node 24. Step 3 starts with the user installing it. Step 2's hook can run on 22.
 - There's no `.gitignore` until step 3, so files are staged by name, never with `git add .`.
 - The README lists the guardrails still being built. Each of steps 2 to 7 moves its own line up to "In place now" in its docs round.
-- The quiz record's folder, `../quizzes/`, doesn't exist yet. Opus creates it with the first quiz's record.
 
 ## Milestone 1: Project setup and CI
 
