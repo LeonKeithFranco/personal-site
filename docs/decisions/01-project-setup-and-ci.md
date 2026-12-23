@@ -70,3 +70,8 @@ The decisions of milestone 1, which sets up the repo, the mode guards, the empty
 - **They run the hook as Claude Code does,** as a separate program with JSON on stdin, rather than importing its functions. They also check that the settings start in manual mode, turn off the two modes and send every guarded tool to the hook.
 - **They keep their own lists of tools and modes,** though the hook has the same tools. A test that used the hook's own list would lose a tool's tests along with the tool, and still pass. Within the test file, each list is written once.
 - **The refusal hasn't been watched in a live session.** The user chose to go on without that check. The tests cover the hook and the settings, but not that Claude Code acts on them.
+
+### The code's formatting
+
+- **Prettier's default settings,** which the user's editor, Zed, applies whenever a file is saved: double quotes, and lines of 80 characters where the code can be split. The user asked for the repo to match the editor, so saving a file never changes its style. Step 4 sets up the project's own Prettier with the same defaults.
+- **Rejected: single quotes and lines of 100 characters,** which the guard was first written in. Every save in the editor would have undone them.
