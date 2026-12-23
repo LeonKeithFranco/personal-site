@@ -1,0 +1,8 @@
+# How Prettier lays out the code, whether it's run as a command or by an editor on saving.
+# These are Prettier's own defaults. They're written out because an editor such as Zed fills in its
+# own line length and indent where a project doesn't set them.
+
+printWidth = 80
+tabWidth = 2
+useTabs = false
+singleQuote = false
