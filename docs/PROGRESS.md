@@ -1,21 +1,21 @@
 # Progress
 
-**Status:** the public repo has its docs, the licence and a first README. No code is built yet.
+**Status:** the public repo has its docs, the licence, a README and the mode guards, which keep Claude Code in manual mode. None of the site's code is built yet.
 
-**Next:** milestone 1, step 2. Step 1's quiz is done, and its pull request, #1, is merged when the user asks. Then Opus reads `docs/decisions/01-project-setup-and-ci.md` and plans the step's rounds with the user.
+**Next:** step 2's quiz, then its pull request is merged when the user asks. After that comes milestone 1, step 3: Opus reads `docs/decisions/01-project-setup-and-ci.md` and plans the step's rounds with the user.
 
 **Open:**
 
-- The computer has Node 22 and the plan needs Node 24. Step 3 starts with the user installing it. Step 2's hook can run on 22.
+- Editors report that they can't find the `node:` modules in the guard's two files, since the repo has no type definitions for Node. Step 3 asks the user to approve `@types/node`, then checks those files' types.
 - There's no `.gitignore` until step 3, so files are staged by name, never with `git add .`.
-- The README lists the guardrails still being built. Each of steps 2 to 7 moves its own line up to "In place now" in its docs round.
+- The README lists the guardrails still being built. Each of steps 3 to 7 moves its own line up to "In place now" in its docs round.
 
 ## Milestone 1: Project setup and CI
 
 The steps, as `docs/PLAN.md` lists them, each with its branch. A later step's branch may change when the step is planned.
 
 - [x] 1. The repo, with the docs as its first commit, the licence and a first README (`docs/licence-and-readme`)
-- [ ] 2. The three mode guards, with the hook's test (`build/mode-guards`)
+- [x] 2. The three mode guards, with the hook's test (`build/mode-guards`)
 - [ ] 3. The SvelteKit project, written by hand, and the Taskfile (`build/sveltekit-project`)
 - [ ] 4. Linting, formatting and type checking (`build/lint-and-types`)
 - [ ] 5. The test tools (`test/first-tests`)
