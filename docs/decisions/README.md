@@ -5,6 +5,7 @@ The decision log: what was decided as the site was planned and built, why, and t
 ## Files
 
 - `00-spec-and-plan.md`: the interviews that wrote the spec and plan. What the site is for, the content, the portfolio, the blog, Markdown and code colouring, the admin area, signing in, the design, hand-rolling, hosting and the database, the repo, the user's review and the mode guards, teaching, quizzes, reviews, and the milestones' order.
+- `01-project-setup-and-ci.md`: milestone 1. Version numbers, the guard hook's language, creating the GitHub repo, pull requests before CI, what went public, the licence, and the README's guardrails.
 
 ## Adding a decision
 

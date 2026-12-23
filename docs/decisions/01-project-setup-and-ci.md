@@ -1,0 +1,45 @@
+# Project setup and CI
+
+The decisions of milestone 1, which sets up the repo, the mode guards, the empty SvelteKit project, its checks and CI.
+
+## Planning, 2026-12-23
+
+### Version numbers
+
+- **The numbers follow Semantic Versioning,** at the user's request: each number keeps its conventional meaning. Below 1.0.0, <https://semver.org/> says to start at 0.1.0 and raise the middle number with each release.
+- **A finished milestone that adds something to the site is a release,** and raises the middle number. The shell, milestone 2, is 0.1.0. A release that only fixes bugs raises the last number.
+- **Work that changes nothing on the site gets no version,** so milestone 1 has none. Semantic Versioning doesn't say when to release, so this rule and the one before it are the project's own.
+- **Rejected: numbers that match the milestones,** with milestone 1 as 0.1.0, since the number would then name a milestone rather than say what changed. Also rejected: a version for every step, and no versions until 1.0.0.
+
+### The guard hook's language
+
+- **TypeScript, run directly by Node.** It adds no second language to the repo, and the project's own linting, type checking and tests will cover it.
+- **Its test starts on Node's built-in test runner,** because the hook comes in step 2 and Vitest in step 5. It moves to Vitest then.
+- **Rejected: Python,** which would bring its own linter and type checker for one file, and **Bash,** which would need jq to read JSON, and its own checker and test tool.
+
+### Creating the GitHub repo
+
+- **Claude runs the command, once the user has seen and approved it.** Rejected: the user running it, or creating the repo on the website.
+
+### Pull requests before CI
+
+- **Every step gets a pull request from step 1 on,** though CI only arrives in step 7. Until then Claude runs each step's checks locally and shows the output.
+
+## Step 1: the repo, the licence and the README (`docs/licence-and-readme`), 2026-12-23
+
+### What went public
+
+- **The docs' first commit went straight on `main`,** since a pull request needs something to compare with.
+- **Three local folder paths came out of `docs/PLAN.md` first,** replaced by the projects' public addresses. Everything committed stays readable in the history, so they had to go before the first commit. Apart from those lines, the commit holds the docs as Fable wrote them. Rejected: keeping the paths.
+- **The decision log is public in full,** its reasoning about employers and the resume included.
+
+### The licence
+
+- **`LICENSE` is the standard MIT text, unchanged,** so GitHub can recognise it.
+- **The README keeps the writing out of it.** MIT would otherwise cover everything in the repo, the site's own text included.
+
+### The README's guardrails
+
+- **The README says what keeps the agent in check, not only who writes the code.** Its first version said that Claude writes every line and the user approves it, which the user found closer to vibe coding than to agentic engineering.
+- **It names the technical guardrails,** each with its tool and what it covers, at the user's request.
+- **It lists those in place apart from those still being built.** Anyone can compare the README with the repo, so a guardrail counts as in place only once its step is merged. Each of steps 2 to 7 moves its own line up in its docs round.
