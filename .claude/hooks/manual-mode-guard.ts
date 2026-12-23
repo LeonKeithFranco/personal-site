@@ -1,5 +1,6 @@
 /**
- * A Claude Code hook that refuses file edits the user wouldn't be asked to approve.
+ * A Claude Code hook that refuses file edits the user wouldn't be asked to approve, and every file
+ * edit by a subagent.
  *
  * Claude Code runs it before a tool call and sends the call as JSON on stdin. It prints a refusal,
  * or nothing, which leaves the call to Claude Code's usual approval prompt.
@@ -19,13 +20,15 @@ interface ToolCall {
   toolName: string;
   /** The session's permission mode as it was sent, or undefined if the input has none. */
   permissionMode: unknown;
+  /** Whether a subagent is making the call, rather than the main session. */
+  isFromSubagent: boolean;
 }
 
 /**
  * Reads a tool call from the JSON that Claude Code sends.
  *
  * @param input - The JSON text from stdin.
- * @returns The call's tool and permission mode.
+ * @returns The call's tool and permission mode, and whether a subagent is making it.
  * @throws {@link SyntaxError} If the text isn't JSON.
  * @throws {@link TypeError} If the JSON doesn't name a tool.
  */
@@ -40,7 +43,9 @@ function parseToolCall(input: string): ToolCall {
   }
 
   const permissionMode = 'permission_mode' in call ? call.permission_mode : undefined;
-  return { toolName: call.tool_name, permissionMode };
+  // Claude Code sends an agent_id only for a subagent, or for a teammate in an agent team.
+  const isFromSubagent = 'agent_id' in call;
+  return { toolName: call.tool_name, permissionMode, isFromSubagent };
 }
 
 /**
@@ -51,9 +56,19 @@ function parseToolCall(input: string): ToolCall {
  */
 function refusalReason(call: ToolCall): string | null {
   const changesFiles = FILE_TOOLS.includes(call.toolName);
-  const isManual = call.permissionMode === MANUAL_MODE;
+  if (!changesFiles) {
+    return null;
+  }
 
-  if (changesFiles && !isManual) {
+  if (call.isFromSubagent) {
+    return (
+      'Subagents may only read in this project, so this file edit is refused in every mode. ' +
+      'Report the change instead, and leave the main session to make it.'
+    );
+  }
+
+  const isManual = call.permissionMode === MANUAL_MODE;
+  if (!isManual) {
     return (
       `File edits are refused outside manual mode, and this session's mode is ${call.permissionMode}. ` +
       'Stop, and ask the user to switch to manual mode with Shift+Tab.'

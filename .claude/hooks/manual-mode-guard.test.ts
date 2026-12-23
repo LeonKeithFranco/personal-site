@@ -11,6 +11,9 @@ import { describe, it } from 'node:test';
 /** The absolute path of the hook. */
 const GUARD_PATH = join(import.meta.dirname, 'manual-mode-guard.ts');
 
+/** The names of Claude Code's tools that change files. */
+const FILE_TOOLS = ['Edit', 'Write', 'NotebookEdit'];
+
 /**
  * Runs the hook on some input.
  *
@@ -48,7 +51,7 @@ function assertLeftAlone(result: SpawnSyncReturns<string>): void {
 }
 
 describe('file edits', () => {
-  for (const tool of ['Edit', 'Write', 'NotebookEdit']) {
+  for (const tool of FILE_TOOLS) {
     it(`leaves ${tool} alone in manual mode`, () => {
       const call = { tool_name: tool, permission_mode: 'default' };
       assertLeftAlone(runGuard(JSON.stringify(call)));
@@ -74,6 +77,25 @@ describe('file edits', () => {
 
   it('leaves a tool that only reads alone in accept edits mode', () => {
     const call = { tool_name: 'Read', permission_mode: 'acceptEdits' };
+    assertLeftAlone(runGuard(JSON.stringify(call)));
+  });
+});
+
+describe('file edits by a subagent', () => {
+  for (const tool of FILE_TOOLS) {
+    it(`refuses ${tool} even in manual mode`, () => {
+      const call = { tool_name: tool, permission_mode: 'default', agent_id: 'agent-1' };
+      assertRefused(runGuard(JSON.stringify(call)), /^Subagents may only read/);
+    });
+  }
+
+  it('gives the subagent reason outside manual mode too', () => {
+    const call = { tool_name: 'Write', permission_mode: 'acceptEdits', agent_id: 'agent-1' };
+    assertRefused(runGuard(JSON.stringify(call)), /^Subagents may only read/);
+  });
+
+  it('leaves a tool that only reads alone', () => {
+    const call = { tool_name: 'Read', permission_mode: 'default', agent_id: 'agent-1' };
     assertLeftAlone(runGuard(JSON.stringify(call)));
   });
 });
