@@ -2,7 +2,7 @@
 
 **Status:** the public repo has its docs, the licence, a README and the mode guards, which keep Claude Code in manual mode. None of the site's code is built yet.
 
-**Next:** milestone 1, step 3. Step 2's quiz is done, and its pull request, #2, is merged when the user asks. Then Opus reads `docs/decisions/01-project-setup-and-ci.md` and plans the step's rounds with the user.
+**Next:** milestone 1, step 3. Step 2 is merged, and the Prettier settings came in after it, on `build/prettier-settings`. Opus reads `docs/decisions/01-project-setup-and-ci.md` and plans the step's rounds with the user.
 
 **Open:**
 
