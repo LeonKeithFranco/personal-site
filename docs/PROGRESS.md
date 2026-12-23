@@ -2,7 +2,7 @@
 
 **Status:** the public repo has its docs, the licence, a README and the mode guards, which keep Claude Code in manual mode. None of the site's code is built yet.
 
-**Next:** step 2's quiz, then its pull request is merged when the user asks. After that comes milestone 1, step 3: Opus reads `docs/decisions/01-project-setup-and-ci.md` and plans the step's rounds with the user.
+**Next:** milestone 1, step 3. Step 2's quiz is done, and its pull request, #2, is merged when the user asks. Then Opus reads `docs/decisions/01-project-setup-and-ci.md` and plans the step's rounds with the user.
 
 **Open:**
 
