@@ -33,5 +33,6 @@ These hold from the first line of code. Each is a rule of `docs/SPEC.md` or `doc
 ## Cross-cutting concerns
 
 - **Testing:** a test file sits beside the code it tests. Until Vitest arrives in milestone 1's step 5, tests run on Node's built-in runner: `node --test .claude/hooks/manual-mode-guard.test.ts`.
+- **Formatting:** `.prettierrc.toml` holds the code's style, which editors apply on saving. The project's own Prettier arrives in milestone 1's step 4.
 
 Error handling and configuration are described here as their steps build them.

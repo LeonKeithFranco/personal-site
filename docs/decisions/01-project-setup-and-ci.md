@@ -73,5 +73,14 @@ The decisions of milestone 1, which sets up the repo, the mode guards, the empty
 
 ### The code's formatting
 
-- **Prettier's default settings,** which the user's editor, Zed, applies whenever a file is saved: double quotes, and lines of 80 characters where the code can be split. The user asked for the repo to match the editor, so saving a file never changes its style. Step 4 sets up the project's own Prettier with the same defaults.
+- **Prettier's default style:** double quotes, and lines of 80 characters where the code can be split. The user's editor, Zed, runs Prettier whenever a file is saved, and the user asked for the repo to match it, so saving a file never changes its style. Step 4 sets up the project's own Prettier with the same style. This entry first said that Zed uses Prettier's defaults. In a project without settings, Zed fills in the line length, the indent and tabs from its own settings, which here come to the same.
 - **Rejected: single quotes and lines of 100 characters,** which the guard was first written in. Every save in the editor would have undone them.
+
+## Between steps 2 and 3: the Prettier settings (`build/prettier-settings`), 2026-12-23
+
+### One settings file for Prettier
+
+- **`.prettierrc.toml` holds the style,** at the user's request, so that Prettier gives the same result as a command and in an editor. Prettier and Zed both read it, and its values win over the editor's own.
+- **It comes before Prettier itself,** which step 4 installs, so the site's first files are written in the right style. The file isn't a dependency.
+- **It writes out values that equal Prettier's defaults,** because leaving them out would leave them to the editor.
+- **TOML,** the format the user asked about. It allows comments and needs no code. The other formats would work the same.
