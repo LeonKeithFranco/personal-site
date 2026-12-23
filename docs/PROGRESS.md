@@ -1,27 +1,27 @@
 # Progress
 
-**Status:** nothing is built yet. The spec, the plan and the decision log's first file are written, and the folder isn't a git repo yet.
+**Status:** the public repo has its docs, the licence and a first README. No code is built yet.
 
-**Next:** milestone 1, step 1. Opus plans the milestone's steps and step 1's rounds with the user before changing anything.
+**Next:** step 1's quiz, then its pull request's merge when the user asks. After that, milestone 1, step 2: Opus reads `docs/decisions/01-project-setup-and-ci.md` and plans the step's rounds with the user.
 
 **Open:**
 
-- The three points under "Open for milestone 1" in `docs/PLAN.md`: version numbers before 1.0.0, the guard hook's language, and who creates the public GitHub repo.
-- These docs are uncommitted until step 1 makes the repo. Its first commit holds them as Fable wrote them.
+- The computer has Node 22 and the plan needs Node 24. Step 3 starts with the user installing it. Step 2's hook can run on 22.
+- There's no `.gitignore` until step 3, so files are staged by name, never with `git add .`.
+- The README lists the guardrails still being built. Each of steps 2 to 7 moves its own line up to "In place now" in its docs round.
 - The quiz record's folder, `../quizzes/`, doesn't exist yet. Opus creates it with the first quiz's record.
-- The learning log's legend, in `~/.claude/learning/README.md`, has the project's code `PS` and its line on never shortening an explanation.
 
 ## Milestone 1: Project setup and CI
 
-The steps, as `docs/PLAN.md` lists them. Each gets its branch when it's planned.
+The steps, as `docs/PLAN.md` lists them, each with its branch. A later step's branch may change when the step is planned.
 
-- [ ] 1. The repo, with the docs as its first commit, the licence and a first README
-- [ ] 2. The three mode guards, with the hook's test
-- [ ] 3. The SvelteKit project, written by hand, and the Taskfile
-- [ ] 4. Linting, formatting and type checking
-- [ ] 5. The test tools
-- [ ] 6. The prose checks
-- [ ] 7. CI and protection for `main`
+- [x] 1. The repo, with the docs as its first commit, the licence and a first README (`docs/licence-and-readme`)
+- [ ] 2. The three mode guards, with the hook's test (`build/mode-guards`)
+- [ ] 3. The SvelteKit project, written by hand, and the Taskfile (`build/sveltekit-project`)
+- [ ] 4. Linting, formatting and type checking (`build/lint-and-types`)
+- [ ] 5. The test tools (`test/first-tests`)
+- [ ] 6. The prose checks (`build/prose-checks`)
+- [ ] 7. CI and protection for `main` (`ci/pull-request-checks`)
 - [ ] The milestone's review
 
 ## Milestones
