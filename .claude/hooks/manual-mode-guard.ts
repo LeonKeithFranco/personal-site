@@ -1,6 +1,6 @@
 /**
- * A Claude Code hook that refuses file edits the user wouldn't be asked to approve, and every file
- * edit by a subagent.
+ * A Claude Code hook that refuses file edits and shell commands the user might not be asked to
+ * approve, and every file edit by a subagent.
  *
  * Claude Code runs it before a tool call and sends the call as JSON on stdin. It prints a refusal,
  * or nothing, which leaves the call to Claude Code's usual approval prompt.
@@ -11,8 +11,17 @@ import { text } from 'node:stream/consumers';
 /** The mode that asks before every edit. Claude Code shows it as "manual" but sends "default". */
 const MANUAL_MODE = 'default';
 
+/** The mode for planning, which asks before shell commands that may do more than read. */
+const PLAN_MODE = 'plan';
+
 /** The names of the tools that change files. */
 const FILE_TOOLS = ['Edit', 'Write', 'NotebookEdit'];
+
+/** The names of the tools that run shell commands. */
+const SHELL_TOOLS = ['Bash', 'Monitor'];
+
+/** What a refusal tells Claude to do when the session is in the wrong mode. */
+const SWITCH_MODE_ADVICE = 'Stop, and ask the user to switch to manual mode with Shift+Tab.';
 
 /** The parts of a tool call that the guard decides on. */
 interface ToolCall {
@@ -49,17 +58,13 @@ function parseToolCall(input: string): ToolCall {
 }
 
 /**
- * Decides whether a tool call must be refused.
+ * Decides whether a file edit must be refused, which it is unless the main session makes it in
+ * manual mode.
  *
- * @param call - The tool call to check.
- * @returns The reason to refuse it, written for Claude to read, or null to leave it alone.
+ * @param call - A call to one of the file tools.
+ * @returns The reason to refuse it, or null to leave it alone.
  */
-function refusalReason(call: ToolCall): string | null {
-  const changesFiles = FILE_TOOLS.includes(call.toolName);
-  if (!changesFiles) {
-    return null;
-  }
-
+function fileEditRefusalReason(call: ToolCall): string | null {
   if (call.isFromSubagent) {
     return (
       'Subagents may only read in this project, so this file edit is refused in every mode. ' +
@@ -71,8 +76,42 @@ function refusalReason(call: ToolCall): string | null {
   if (!isManual) {
     return (
       `File edits are refused outside manual mode, and this session's mode is ${call.permissionMode}. ` +
-      'Stop, and ask the user to switch to manual mode with Shift+Tab.'
+      SWITCH_MODE_ADVICE
     );
+  }
+  return null;
+}
+
+/**
+ * Decides whether a shell command must be refused, which it is in any mode that could run it
+ * without asking. A subagent's command follows the same rule.
+ *
+ * @param call - A call to one of the shell tools.
+ * @returns The reason to refuse it, or null to leave it alone.
+ */
+function shellCommandRefusalReason(call: ToolCall): string | null {
+  const asksFirst = call.permissionMode === MANUAL_MODE || call.permissionMode === PLAN_MODE;
+  if (!asksFirst) {
+    return (
+      'Shell commands are refused in modes that can run them without asking, and this ' +
+      `session's mode is ${call.permissionMode}. ${SWITCH_MODE_ADVICE}`
+    );
+  }
+  return null;
+}
+
+/**
+ * Decides whether a tool call must be refused.
+ *
+ * @param call - The tool call to check.
+ * @returns The reason to refuse it, written for Claude to read, or null to leave it alone.
+ */
+function refusalReason(call: ToolCall): string | null {
+  if (FILE_TOOLS.includes(call.toolName)) {
+    return fileEditRefusalReason(call);
+  }
+  if (SHELL_TOOLS.includes(call.toolName)) {
+    return shellCommandRefusalReason(call);
   }
   return null;
 }
