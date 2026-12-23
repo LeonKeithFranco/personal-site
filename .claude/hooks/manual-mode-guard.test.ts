@@ -100,6 +100,44 @@ describe('file edits by a subagent', () => {
   });
 });
 
+describe('shell commands', () => {
+  for (const tool of ['Bash', 'Monitor']) {
+    for (const mode of ['default', 'plan']) {
+      it(`leaves ${tool} alone when the mode is ${mode}`, () => {
+        const call = { tool_name: tool, permission_mode: mode };
+        assertLeftAlone(runGuard(JSON.stringify(call)));
+      });
+    }
+
+    it(`refuses ${tool} in accept edits mode`, () => {
+      const call = { tool_name: tool, permission_mode: 'acceptEdits' };
+      assertRefused(runGuard(JSON.stringify(call)), /^Shell commands .* mode is acceptEdits/);
+    });
+  }
+
+  for (const mode of ['auto', 'dontAsk', 'bypassPermissions', 'aModeAddedLater']) {
+    it(`refuses a command when the mode is ${mode}`, () => {
+      const call = { tool_name: 'Bash', permission_mode: mode };
+      assertRefused(runGuard(JSON.stringify(call)), new RegExp(`mode is ${mode}`));
+    });
+  }
+
+  it('refuses a command when the input has no mode', () => {
+    const call = { tool_name: 'Bash' };
+    assertRefused(runGuard(JSON.stringify(call)), /mode is undefined/);
+  });
+
+  it("leaves a subagent's command alone in manual mode", () => {
+    const call = { tool_name: 'Bash', permission_mode: 'default', agent_id: 'agent-1' };
+    assertLeftAlone(runGuard(JSON.stringify(call)));
+  });
+
+  it("refuses a subagent's command in accept edits mode", () => {
+    const call = { tool_name: 'Bash', permission_mode: 'acceptEdits', agent_id: 'agent-1' };
+    assertRefused(runGuard(JSON.stringify(call)), /^Shell commands/);
+  });
+});
+
 describe('input the hook cannot read', () => {
   const unreadableInputs = [
     { description: 'nothing at all', input: '' },
