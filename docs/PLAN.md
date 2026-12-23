@@ -78,6 +78,15 @@ Those tools need some further packages, such as Prettier's Svelte plugin, Node's
 - **Licence:** MIT for the code. The writing, meaning the posts and the site's text, stays the user's own.
 - **The site's text:** Claude drafts it in milestone 3 and the user edits every sentence.
 
+### Versions
+
+The numbers follow [Semantic Versioning](https://semver.org/), and each release is tagged on `main`, such as `v0.1.0`.
+
+- **The middle number goes up** when a finished milestone adds something to the site. The shell, milestone 2, is 0.1.0.
+- **The last number goes up** for a release that only fixes bugs.
+- **Work that changes nothing on the site gets no version,** so milestone 1 has none.
+- **1.0.0** is the release where every feature in `SPEC.md` works.
+
 ## Teaching
 
 - **Opus teaches from scratch.** It assumes general programming only, such as variables, functions, loops and types, and teaches everything about the web from zero: HTML, CSS, TypeScript, Svelte, SvelteKit, HTTP, SQL and sign-in.
@@ -128,7 +137,7 @@ Each milestone lists its steps by what they cover. Branch names are chosen when 
 Teaches a SvelteKit project's anatomy: what each file is for, and how the checks fit together.
 
 1. The repo, with these docs as its first commit, the licence and a first README.
-2. The three mode guards, with the hook's test.
+2. The three mode guards, with the hook's test. The hook is written in TypeScript, which Node runs directly.
 3. The SvelteKit project, written by hand: the package file, the TypeScript and Vite settings, the page template and one route. The Taskfile starts here.
 4. Linting, formatting and type checking, with the doc-comment and typed-signature guardrails.
 5. The test tools: Vitest, Playwright and the accessibility checker, each with a first test.
@@ -256,9 +265,3 @@ These came from research on Dec 22, 2026. A research agent read the pages, so Op
 - **The mode guards' settings:** `permissions.defaultMode`, `disableAutoMode` and `permissions.disableBypassPermissionsMode`, and the `permission_mode` field in a hook's input. Whether a hook also runs for a subagent's tool calls wasn't stated. <https://code.claude.com/docs/en/permission-modes.md>, <https://code.claude.com/docs/en/settings-reference.md>, <https://code.claude.com/docs/en/hooks.md>
 - **Lightsail's prices:** $5 or $7 a month with a public IPv4 address. <https://aws.amazon.com/lightsail/pricing/>
 - **Litestream:** version 0.5.21, copying asynchronously, so a crash can lose the last unsynced writes. <https://litestream.io/how-it-works/>
-
-## Open for milestone 1
-
-- **Version numbers before 1.0.0:** how the work between now and 1.0.0 is numbered and tagged.
-- **The guard hook's language.**
-- **Creating the GitHub repo:** it goes public, so the user creates it or approves the command that does.
