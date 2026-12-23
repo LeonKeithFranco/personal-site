@@ -6,22 +6,23 @@
  * or nothing, which leaves the call to Claude Code's usual approval prompt.
  */
 
-import { text } from 'node:stream/consumers';
+import { text } from "node:stream/consumers";
 
 /** The mode that asks before every edit. Claude Code shows it as "manual" but sends "default". */
-const MANUAL_MODE = 'default';
+const MANUAL_MODE = "default";
 
 /** The mode for planning, which asks before shell commands that may do more than read. */
-const PLAN_MODE = 'plan';
+const PLAN_MODE = "plan";
 
 /** The names of the tools that change files. */
-const FILE_TOOLS = ['Edit', 'Write', 'NotebookEdit'];
+const FILE_TOOLS = ["Edit", "Write", "NotebookEdit"];
 
 /** The names of the tools that run shell commands. */
-const SHELL_TOOLS = ['Bash', 'Monitor'];
+const SHELL_TOOLS = ["Bash", "Monitor"];
 
 /** What a refusal tells Claude to do when the session is in the wrong mode. */
-const SWITCH_MODE_ADVICE = 'Stop, and ask the user to switch to manual mode with Shift+Tab.';
+const SWITCH_MODE_ADVICE =
+  "Stop, and ask the user to switch to manual mode with Shift+Tab.";
 
 /** The parts of a tool call that the guard decides on. */
 interface ToolCall {
@@ -44,16 +45,17 @@ interface ToolCall {
 function parseToolCall(input: string): ToolCall {
   const call: unknown = JSON.parse(input);
 
-  if (typeof call !== 'object' || call === null) {
-    throw new TypeError('The hook input is not a JSON object.');
+  if (typeof call !== "object" || call === null) {
+    throw new TypeError("The hook input is not a JSON object.");
   }
-  if (!('tool_name' in call) || typeof call.tool_name !== 'string') {
-    throw new TypeError('The hook input does not name a tool.');
+  if (!("tool_name" in call) || typeof call.tool_name !== "string") {
+    throw new TypeError("The hook input does not name a tool.");
   }
 
-  const permissionMode = 'permission_mode' in call ? call.permission_mode : undefined;
+  const permissionMode =
+    "permission_mode" in call ? call.permission_mode : undefined;
   // Claude Code sends an agent_id only for a subagent, or for a teammate in an agent team.
-  const isFromSubagent = 'agent_id' in call;
+  const isFromSubagent = "agent_id" in call;
   return { toolName: call.tool_name, permissionMode, isFromSubagent };
 }
 
@@ -67,8 +69,8 @@ function parseToolCall(input: string): ToolCall {
 function fileEditRefusalReason(call: ToolCall): string | null {
   if (call.isFromSubagent) {
     return (
-      'Subagents may only read in this project, so this file edit is refused in every mode. ' +
-      'Report the change instead, and leave the main session to make it.'
+      "Subagents may only read in this project, so this file edit is refused in every mode. " +
+      "Report the change instead, and leave the main session to make it."
     );
   }
 
@@ -90,10 +92,11 @@ function fileEditRefusalReason(call: ToolCall): string | null {
  * @returns The reason to refuse it, or null to leave it alone.
  */
 function shellCommandRefusalReason(call: ToolCall): string | null {
-  const asksFirst = call.permissionMode === MANUAL_MODE || call.permissionMode === PLAN_MODE;
+  const asksFirst =
+    call.permissionMode === MANUAL_MODE || call.permissionMode === PLAN_MODE;
   if (!asksFirst) {
     return (
-      'Shell commands are refused in modes that can run them without asking, and this ' +
+      "Shell commands are refused in modes that can run them without asking, and this " +
       `session's mode is ${call.permissionMode}. ${SWITCH_MODE_ADVICE}`
     );
   }
@@ -125,8 +128,8 @@ function refusalReason(call: ToolCall): string | null {
 function refusal(reason: string): string {
   return JSON.stringify({
     hookSpecificOutput: {
-      hookEventName: 'PreToolUse',
-      permissionDecision: 'deny',
+      hookEventName: "PreToolUse",
+      permissionDecision: "deny",
       permissionDecisionReason: reason,
     },
   });
