@@ -17,6 +17,7 @@ An AI agent, Claude, writes the code. Leon Franco directs it as the engineer: se
 - **Specified before it's coded.** The [spec](docs/SPEC.md) and the [plan](docs/PLAN.md) came first, from interviews that settled each decision. The agent must ask about anything they leave open, never assume it.
 - **No step starts without an approved plan,** broken into rounds small enough to review in one sitting.
 - **Every file edit is approved by hand,** as a diff, before it's written. The agent may not write files through scripts, code generators or other agents.
+- **The agent's permissions are limited by the repo itself.** The [project settings](.claude/settings.json) start every terminal session in manual mode and turn off auto and bypass modes. A [hook](.claude/hooks/manual-mode-guard.ts), with its own tests, refuses file edits outside manual mode, file edits by any subagent, and shell commands in modes that could run them unasked.
 - **No new dependency without approval.** The plan lists the ones allowed.
 - **Understanding is tested.** Before a step is merged, Leon is quizzed on its code, partly by writing some by hand.
 - **Only Leon decides when to merge,** and the agent never handles cloud credentials.
@@ -26,7 +27,6 @@ Two of these are already enforced by Leon's own Claude Code setup, outside this 
 
 **Being built in the first milestone,** so that the repo's own tools enforce the rest:
 
-- **The agent's permissions:** project settings that start every session in manual mode and remove the modes that skip approval, and a hook, with its own test, that refuses any file edit outside manual mode.
 - **Types:** TypeScript in strict mode, with svelte-check covering the Svelte components.
 - **Code quality:** ESLint, which also requires a type on every function signature and a doc comment on the code it describes, and Prettier for one consistent layout.
 - **Behaviour:** Vitest for unit and component tests, and Playwright for whole journeys in a real browser.
