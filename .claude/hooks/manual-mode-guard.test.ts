@@ -1,15 +1,23 @@
 /**
- * Tests the manual mode guard as Claude Code uses it: each test starts the hook as a separate
- * program, sends it a tool call on stdin, and looks at its exit code and what it prints.
+ * Tests the manual mode guard as Claude Code uses it: each test of the hook starts it as a separate
+ * program, sends it a tool call on stdin, and looks at its exit code and what it prints. The last
+ * group checks the project's settings, which keep sessions in manual mode and turn the hook on.
  */
 
 import assert from 'node:assert/strict';
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 /** The absolute path of the hook. */
 const GUARD_PATH = join(import.meta.dirname, 'manual-mode-guard.ts');
+
+/** The absolute path of the repo's root, two folders above this file's. */
+const REPO_ROOT = join(import.meta.dirname, '..', '..');
+
+/** The absolute path of the project's Claude Code settings. */
+const SETTINGS_PATH = join(REPO_ROOT, '.claude', 'settings.json');
 
 /** The names of Claude Code's tools that change files. */
 const FILE_TOOLS = ['Edit', 'Write', 'NotebookEdit'];
@@ -154,4 +162,39 @@ describe('input the hook cannot read', () => {
       assert.equal(result.stdout, '');
     });
   }
+});
+
+describe('the project settings', () => {
+  const settings = JSON.parse(readFileSync(SETTINGS_PATH, 'utf8'));
+  const [guardedCalls] = settings.hooks.PreToolUse;
+  const [guard] = guardedCalls.hooks;
+
+  it('start sessions in manual mode', () => {
+    assert.equal(settings.permissions.defaultMode, 'manual');
+  });
+
+  it('turn off auto mode', () => {
+    assert.equal(settings.permissions.disableAutoMode, 'disable');
+  });
+
+  it('turn off bypass mode', () => {
+    assert.equal(settings.permissions.disableBypassPermissionsMode, 'disable');
+  });
+
+  for (const tool of [...FILE_TOOLS, ...SHELL_TOOLS]) {
+    it(`send ${tool} calls to the guard`, () => {
+      const guardedTools = guardedCalls.matcher.split('|');
+      assert.ok(guardedTools.includes(tool), `${tool} is not in ${guardedCalls.matcher}`);
+    });
+  }
+
+  it('run the guard with Node, by its path in the repo', () => {
+    const [scriptPath] = guard.args;
+    assert.equal(guard.command, 'node');
+    assert.equal(scriptPath.replace('${CLAUDE_PROJECT_DIR}', REPO_ROOT), GUARD_PATH);
+  });
+
+  it('refuse the call when the guard itself fails', () => {
+    assert.equal(guard.onFailure, 'block');
+  });
 });
