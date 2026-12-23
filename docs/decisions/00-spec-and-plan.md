@@ -151,6 +151,7 @@ The decisions made while planning the site, before any code. Fable interviewed t
 - **Opus writes every file itself.** A subagent's definition can set its own permission mode and apply edits unasked, so subagents only read.
 - **Rounds are small and easy to follow.**
 - **Each milestone ends with a review by read-only agents.**
+- **Changed later:** the hook also refuses a subagent's file edits, and shell commands in the modes that can run them unasked, in [What the hook refuses](01-project-setup-and-ci.md#what-the-hook-refuses).
 
 ### 1.0.0 and the order of work
 
