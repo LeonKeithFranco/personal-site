@@ -53,8 +53,8 @@ Those tools need some further packages, such as Prettier's Svelte plugin, Node's
 ### The user's review
 
 - **The user works in manual mode** and approves every change.
-- **Three guards enforce it,** built in milestone 1: the project's settings start each session in manual mode, they remove auto mode and bypass mode from the mode cycle, and a hook refuses any file write when the mode isn't manual.
-- **Two gaps the guards can't close** are habits: the user never picks "allow all edits this session" at a prompt, and Opus never hands a file write to a subagent.
+- **Three guards enforce it,** built in milestone 1: the project's settings start each terminal session in manual mode, they remove auto mode and bypass mode from the mode cycle, and a hook refuses any file edit when the mode isn't manual. The hook also refuses every file edit by a subagent, and shell commands in the modes that can run them without asking.
+- **Two gaps the guards can't close** are habits: the user never picks "allow all edits this session" at a prompt, and Opus never has a subagent change files through the shell.
 - **Opus writes every file itself,** with the Write and Edit tools, one file at a time. Subagents only read.
 - **No generators.** Opus writes each starting file by hand, following SvelteKit's docs, and never runs a project generator or a scaffolding command.
 - **A tool that changes files is announced first.** Before running one, such as `npm install` or a formatter, Opus says what it will change, and afterwards which files it changed.
@@ -137,7 +137,7 @@ Each milestone lists its steps by what they cover. Branch names are chosen when 
 Teaches a SvelteKit project's anatomy: what each file is for, and how the checks fit together.
 
 1. The repo, with these docs as its first commit, the licence and a first README.
-2. The three mode guards, with the hook's test. The hook is written in TypeScript, which Node runs directly.
+2. The three mode guards, with the hook's test. The user installs Node 24 first, and the hook is written in TypeScript, which Node runs directly.
 3. The SvelteKit project, written by hand: the package file, the TypeScript and Vite settings, the page template and one route. The Taskfile starts here.
 4. Linting, formatting and type checking, with the doc-comment and typed-signature guardrails.
 5. The test tools: Vitest, Playwright and the accessibility checker, each with a first test.
@@ -262,6 +262,6 @@ These came from research on Dec 22, 2026. A research agent read the pages, so Op
 - **Keeping the route list on the server:** the `router.resolution: 'server'` setting, since SvelteKit 2.17. The docs' wording wasn't read directly. <https://svelte.dev/docs/kit/configuration>
 - **SvelteKit's sign-in guidance:** its docs link the Lucia guide for writing session sign-in by hand. <https://svelte.dev/docs/kit/auth>
 - **`node:sqlite`:** a release candidate since Node 24.15.0, with a synchronous API only. <https://nodejs.org/docs/latest-v24.x/api/sqlite.html>
-- **The mode guards' settings:** `permissions.defaultMode`, `disableAutoMode` and `permissions.disableBypassPermissionsMode`, and the `permission_mode` field in a hook's input. Whether a hook also runs for a subagent's tool calls wasn't stated. <https://code.claude.com/docs/en/permission-modes.md>, <https://code.claude.com/docs/en/settings-reference.md>, <https://code.claude.com/docs/en/hooks.md>
+- **The mode guards' settings:** `permissions.defaultMode`, `disableAutoMode` and `permissions.disableBypassPermissionsMode`, and the `permission_mode` field in a hook's input. Opus read the pages in milestone 1's step 2, and they hold. They also say that a hook runs for a subagent's tool calls, with an `agent_id` in its input. <https://code.claude.com/docs/en/permission-modes.md>, <https://code.claude.com/docs/en/settings-reference.md>, <https://code.claude.com/docs/en/hooks.md>
 - **Lightsail's prices:** $5 or $7 a month with a public IPv4 address. <https://aws.amazon.com/lightsail/pricing/>
 - **Litestream:** version 0.5.21, copying asynchronously, so a crash can lose the last unsynced writes. <https://litestream.io/how-it-works/>
