@@ -14,6 +14,15 @@ const GUARD_PATH = join(import.meta.dirname, 'manual-mode-guard.ts');
 /** The names of Claude Code's tools that change files. */
 const FILE_TOOLS = ['Edit', 'Write', 'NotebookEdit'];
 
+/** The names of Claude Code's tools that run shell commands. */
+const SHELL_TOOLS = ['Bash', 'Monitor'];
+
+/**
+ * The modes in which the hook must refuse both file edits and shell commands. The last one is made
+ * up, and stands for a mode that Claude Code adds later.
+ */
+const UNSAFE_MODES = ['acceptEdits', 'auto', 'dontAsk', 'bypassPermissions', 'aModeAddedLater'];
+
 /**
  * Runs the hook on some input.
  *
@@ -57,17 +66,12 @@ describe('file edits', () => {
       assertLeftAlone(runGuard(JSON.stringify(call)));
     });
 
-    it(`refuses ${tool} in accept edits mode`, () => {
-      const call = { tool_name: tool, permission_mode: 'acceptEdits' };
-      assertRefused(runGuard(JSON.stringify(call)), /mode is acceptEdits/);
-    });
-  }
-
-  for (const mode of ['plan', 'auto', 'dontAsk', 'bypassPermissions', 'aModeAddedLater']) {
-    it(`refuses a write when the mode is ${mode}`, () => {
-      const call = { tool_name: 'Write', permission_mode: mode };
-      assertRefused(runGuard(JSON.stringify(call)), new RegExp(`mode is ${mode}`));
-    });
+    for (const mode of ['plan', ...UNSAFE_MODES]) {
+      it(`refuses ${tool} when the mode is ${mode}`, () => {
+        const call = { tool_name: tool, permission_mode: mode };
+        assertRefused(runGuard(JSON.stringify(call)), new RegExp(`^File edits .* mode is ${mode}`));
+      });
+    }
   }
 
   it('refuses a write when the input has no mode', () => {
@@ -101,7 +105,7 @@ describe('file edits by a subagent', () => {
 });
 
 describe('shell commands', () => {
-  for (const tool of ['Bash', 'Monitor']) {
+  for (const tool of SHELL_TOOLS) {
     for (const mode of ['default', 'plan']) {
       it(`leaves ${tool} alone when the mode is ${mode}`, () => {
         const call = { tool_name: tool, permission_mode: mode };
@@ -109,17 +113,13 @@ describe('shell commands', () => {
       });
     }
 
-    it(`refuses ${tool} in accept edits mode`, () => {
-      const call = { tool_name: tool, permission_mode: 'acceptEdits' };
-      assertRefused(runGuard(JSON.stringify(call)), /^Shell commands .* mode is acceptEdits/);
-    });
-  }
-
-  for (const mode of ['auto', 'dontAsk', 'bypassPermissions', 'aModeAddedLater']) {
-    it(`refuses a command when the mode is ${mode}`, () => {
-      const call = { tool_name: 'Bash', permission_mode: mode };
-      assertRefused(runGuard(JSON.stringify(call)), new RegExp(`mode is ${mode}`));
-    });
+    for (const mode of UNSAFE_MODES) {
+      it(`refuses ${tool} when the mode is ${mode}`, () => {
+        const call = { tool_name: tool, permission_mode: mode };
+        const expectedReason = new RegExp(`^Shell commands .* mode is ${mode}`);
+        assertRefused(runGuard(JSON.stringify(call)), expectedReason);
+      });
+    }
   }
 
   it('refuses a command when the input has no mode', () => {
