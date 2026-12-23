@@ -1,0 +1,85 @@
+/**
+ * A Claude Code hook that refuses file edits the user wouldn't be asked to approve.
+ *
+ * Claude Code runs it before a tool call and sends the call as JSON on stdin. It prints a refusal,
+ * or nothing, which leaves the call to Claude Code's usual approval prompt.
+ */
+
+import { text } from 'node:stream/consumers';
+
+/** The mode that asks before every edit. Claude Code shows it as "manual" but sends "default". */
+const MANUAL_MODE = 'default';
+
+/** The names of the tools that change files. */
+const FILE_TOOLS = ['Edit', 'Write', 'NotebookEdit'];
+
+/** The parts of a tool call that the guard decides on. */
+interface ToolCall {
+  /** The name of the tool Claude is calling, such as "Write". */
+  toolName: string;
+  /** The session's permission mode as it was sent, or undefined if the input has none. */
+  permissionMode: unknown;
+}
+
+/**
+ * Reads a tool call from the JSON that Claude Code sends.
+ *
+ * @param input - The JSON text from stdin.
+ * @returns The call's tool and permission mode.
+ * @throws {@link SyntaxError} If the text isn't JSON.
+ * @throws {@link TypeError} If the JSON doesn't name a tool.
+ */
+function parseToolCall(input: string): ToolCall {
+  const call: unknown = JSON.parse(input);
+
+  if (typeof call !== 'object' || call === null) {
+    throw new TypeError('The hook input is not a JSON object.');
+  }
+  if (!('tool_name' in call) || typeof call.tool_name !== 'string') {
+    throw new TypeError('The hook input does not name a tool.');
+  }
+
+  const permissionMode = 'permission_mode' in call ? call.permission_mode : undefined;
+  return { toolName: call.tool_name, permissionMode };
+}
+
+/**
+ * Decides whether a tool call must be refused.
+ *
+ * @param call - The tool call to check.
+ * @returns The reason to refuse it, written for Claude to read, or null to leave it alone.
+ */
+function refusalReason(call: ToolCall): string | null {
+  const changesFiles = FILE_TOOLS.includes(call.toolName);
+  const isManual = call.permissionMode === MANUAL_MODE;
+
+  if (changesFiles && !isManual) {
+    return (
+      `File edits are refused outside manual mode, and this session's mode is ${call.permissionMode}. ` +
+      'Stop, and ask the user to switch to manual mode with Shift+Tab.'
+    );
+  }
+  return null;
+}
+
+/**
+ * Builds the JSON that tells Claude Code to refuse a call.
+ *
+ * @param reason - Why the call is refused, which Claude Code shows to Claude.
+ * @returns The JSON text to print on stdout.
+ */
+function refusal(reason: string): string {
+  return JSON.stringify({
+    hookSpecificOutput: {
+      hookEventName: 'PreToolUse',
+      permissionDecision: 'deny',
+      permissionDecisionReason: reason,
+    },
+  });
+}
+
+// Input that can't be read throws, which ends the program with exit code 1 and no decision.
+const reason = refusalReason(parseToolCall(await text(process.stdin)));
+if (reason !== null) {
+  console.log(refusal(reason));
+}
