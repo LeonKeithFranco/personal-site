@@ -43,3 +43,30 @@ The decisions of milestone 1, which sets up the repo, the mode guards, the empty
 - **The README says what keeps the agent in check, not only who writes the code.** Its first version said that Claude writes every line and the user approves it, which the user found closer to vibe coding than to agentic engineering.
 - **It names the technical guardrails,** each with its tool and what it covers, at the user's request.
 - **It lists those in place apart from those still being built.** Anyone can compare the README with the repo, so a guardrail counts as in place only once its step is merged. Each of steps 2 to 7 moves its own line up in its docs round.
+
+## Step 2: the mode guards (`build/mode-guards`), 2026-12-23
+
+### Node 24 from this step
+
+- **The user installed Node 24 before the hook was written,** from Fedora's packages, as the computer's default `node`. The project uses Node 24, so its first code is built and tested on it.
+- **Rejected: building the hook on Node 22** and installing 24 at the start of step 3, as `docs/PROGRESS.md` first had it.
+
+### What the hook refuses
+
+- **File edits outside manual mode,** through Edit, Write and NotebookEdit, as planned.
+- **Every file edit by a subagent, in any mode.** The plan had this as a habit, since the research hadn't found whether a hook runs for a subagent's calls. Claude Code's docs say it does, and that the input then has an `agent_id`. Rejected: checking the mode only.
+- **Shell commands in the modes that can run them without asking.** Accept edits mode runs `rm`, `mv`, `cp` and `sed` on the repo's files unasked, so guarding only the file tools would leave a gap. Rejected: the file tools only.
+- **Shell commands stay allowed in plan mode,** which asks before any that may do more than read once auto mode is off. File edits don't, so a session started in plan mode can't save its plan to a file. Plans here open in Claude Code's sidebar, which stays in manual mode.
+- **A subagent's shell commands stay allowed in manual mode,** since subagents need the shell to read. The usual prompts still cover them.
+
+### Refusing when in doubt
+
+- **The hook names the safe modes, not the unsafe ones,** so a missing mode, or one Claude Code adds later, is refused.
+- **`onFailure` is set to `block`,** so a hook that crashes or takes over 10 seconds refuses the call. By default Claude Code would let it through.
+- **The cost:** a broken hook refuses all of Claude's edits and commands, so Claude can't repair it. The user runs `git restore .claude` in their own terminal.
+
+### The guard's tests
+
+- **They run the hook as Claude Code does,** as a separate program with JSON on stdin, rather than importing its functions. They also check that the settings start in manual mode, turn off the two modes and send every guarded tool to the hook.
+- **They keep their own lists of tools and modes,** though the hook has the same tools. A test that used the hook's own list would lose a tool's tests along with the tool, and still pass. Within the test file, each list is written once.
+- **The refusal hasn't been watched in a live session.** The user chose to go on without that check. The tests cover the hook and the settings, but not that Claude Code acts on them.
