@@ -2,7 +2,7 @@
 
 How the code fits together, as it is now. Update it in a step's docs round whenever the step changes what it describes.
 
-No code exists yet, so this file holds only what the plan has already fixed. The codemap starts with milestone 1, step 3.
+None of the site's code exists yet, so most of this file is what the plan has already fixed. The site's part of the codemap starts with milestone 1, step 3.
 
 ## Bird's eye view
 
@@ -10,7 +10,11 @@ One SvelteKit app, run by Node, serves everything: the public pages, the RSS fee
 
 ## Codemap
 
-Nothing yet.
+### `.claude/`: how Claude Code may work in this repo
+
+- **`settings.json`** starts terminal sessions in manual mode, turns off auto and bypass modes, and runs the guard before every file edit and shell command.
+- **`hooks/manual-mode-guard.ts`** is the guard, a program that reads one tool call as JSON on stdin and prints a refusal or nothing. `parseToolCall` turns the JSON into a `ToolCall`, and `refusalReason` picks the rule: `fileEditRefusalReason` or `shellCommandRefusalReason`.
+- **`hooks/manual-mode-guard.test.ts`** tests the guard and the settings together. The guarded tools are named in the guard, in the settings' `matcher` and in this file, so a new one goes in all three.
 
 ## Invariants
 
@@ -28,4 +32,6 @@ These hold from the first line of code. Each is a rule of `docs/SPEC.md` or `doc
 
 ## Cross-cutting concerns
 
-Nothing yet. Testing, error handling and configuration are described here as their steps build them.
+- **Testing:** a test file sits beside the code it tests. Until Vitest arrives in milestone 1's step 5, tests run on Node's built-in runner: `node --test .claude/hooks/manual-mode-guard.test.ts`.
+
+Error handling and configuration are described here as their steps build them.
